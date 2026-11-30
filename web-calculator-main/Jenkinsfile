@@ -6,5 +6,10 @@ pipeline {
                 git branch: 'main', url: 'https://github.com/Shivani132000/shiv.git'
             }
         }
+        stage ('build') {
+            steps {
+                sh 'mvn clean install'
+            }
+        }
     }
 }
