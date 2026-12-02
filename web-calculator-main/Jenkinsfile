@@ -1,17 +1,58 @@
 pipeline {
+ 
     agent any
+ 
+    tools {
+        maven 'maven'
+    }
+ 
     stages {
-        stage('checkout') {
+ 
+        stage("checkout-scm") {
             steps {
-                git branch: 'main', url: 'https://github.com/Shivani132000/shiv.git'
+                git branch: 'main',
+                    url: 'https://github.com/Shivani132000/shiv.git'
             }
         }
-        stage ('build') {
+ 
+        stage("package") {
             steps {
                 dir('web-calculator-main'){
-                    sh 'mvn clean install'
+                sh 'mvn clean package'
                 }
             }
         }
+ 
+        stage("quality-analysis") {
+            steps {
+                dir('web-calculator-main'){
+                withSonarQubeEnv(
+                    installationName: 'sonar',
+                    credentialsId: 'sonar-token'
+                ) {
+                    sh '''
+                        mvn org.sonarsource.scanner.maven:sonar-maven-plugin:sonar
+                    '''
+                }
+                }
+            }
+        }
+        stage("publish-to-nexus") {
+    steps {
+        dir('web-calculator-main'){
+        withCredentials([usernamePassword(
+            credentialsId: 'nexus-cred',
+            usernameVariable: 'admin',
+            passwordVariable: 'nexus-cred'
+        )]) {
+            sh '''
+                mvn deploy -s settings.xml
+            '''
+        }
+        }
+    }
+}
+            
+        
     }
 }
