@@ -41,9 +41,9 @@ pipeline {
     steps {
         dir('web-calculator-main'){
         withCredentials([usernamePassword(
-            credentialsId: 'nexus-cred',
-            usernameVariable: 'admin',
-            passwordVariable: 'nexus-cred'
+           credentialsId: 'nexus-cred',
+            usernameVariable: 'NEXUS_USERNAME',
+            passwordVariable: 'NEXUS_PASSWORD'
         )]) {
             sh '''
                 mvn deploy -s settings.xml
