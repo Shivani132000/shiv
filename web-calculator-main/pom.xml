@@ -40,3 +40,4 @@
         <url>http://16.176.202.11:8081/repository/maven-releases/</url>
     </repository>
 </distributionManagement>
+    </project>
